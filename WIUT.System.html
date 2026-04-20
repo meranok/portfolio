@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>WIUT - Teacher Activity Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Professional fonts - same as WIUT official website */
+            font-family: Arial, Helvetica, sans-serif;
+            background: #F5F7FA;
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        :root {
+            --white: #FFFFFF;
+            --blue: #003399;
+            --light-blue: #EBF0F8;
+            --border: #CBD5E0;
+            --gray: #6B7280;
+        }
+
+        /* ========== LOGIN PAGE - RESPONSIVE ========== */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--blue);
+            padding: 1rem;
+        }
+
+        .login-box {
+            background: var(--white);
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 1.5rem;
+            }
+        }
+
+        .wiut-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .wiut-logo {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wiut-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .wiut-title h1 {
+            color: var(--blue);
+            font-size: 1.6rem;
+            font-weight: normal;
+            letter-spacing: normal;
+        }
+
+        .wiut-title p {
+            color: var(--gray);
+            font-size: 0.7rem;
+            margin-top: 0.2rem;
+        }
+
+        .login-box h2 {
+            color: var(--blue);
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+            text-align: center;
+            font-weight: normal;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            color: #374151;
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+            font-weight: normal;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+            background: var(--white);
+            transition: border-color 0.2s;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        .error-message {
+            color: #DC2626;
+            font-size: 0.7rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.7rem;
+            background: var(--blue);
+            color: var(--white);
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: normal;
+            margin-top: 0.5rem;
+            transition: transform 0.2s, background 0.2s;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.02);
+            background: #002266;
+        }
+
+        .social-links {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .social-links p {
+            font-size: 0.7rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .social-icons a {
+            color: var(--blue);
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+
+        .social-icons a:hover {
+            transform: scale(1.1);
+        }
+
+        /* ========== MAIN APP - RESPONSIVE ========== */
+        .main-app {
+            display: none;
+        }
+
+        /* Header - BLUE BACKGROUND */
+        .app-header {
+            background: var(--blue);
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 0.8rem 1rem;
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .logo-area {
+                justify-content: center;
+            }
+        }
+
+        .header-logo {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--white);
+            border-radius: 50%;
+        }
+        
+        .header-logo img {
+            max-width: 70%;
+            max-height: 70%;
+            object-fit: contain;
+        }
+
+        .logo-text h2 {
+            color: var(--white);
+            font-size: 1rem;
+            font-weight: normal;
+        }
+
+        .logo-text p {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.6rem;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        @media (max-width: 480px) {
+            .user-area {
+                gap: 0.5rem;
+            }
+        }
+
+        .user-name {
+            color: var(--white);
+            font-weight: normal;
+            font-size: 0.8rem;
+        }
+
+        .role-badge {
+            background: rgba(255,255,255,0.2);
+            color: var(--white);
+            padding: 0.2rem 0.6rem;
+            font-size: 0.7rem;
+        }
+
+        .logout-btn {
+            background: var(--white);
+            color: var(--blue);
+            border: none;
+            padding: 0.3rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: all 0.2s;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .logout-btn:hover {
+            background: #e0e0e0;
+            transform: scale(1.02);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+                margin: 1rem auto;
+            }
+        }
+
+        /* Stats Cards - Responsive Grid */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1rem;
+            text-align: center;
+            border-left: 3px solid var(--blue);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--blue);
+        }
+
+        @media (max-width: 480px) {
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.7rem;
+            margin-top: 0.3rem;
+        }
+
+        /* Controls Bar - Responsive */
+        .controls-bar {
+            background: var(--white);
+            padding: 0.8rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        @media (max-width: 768px) {
+            .controls-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            background: var(--white);
+            transition: border-color 0.2s;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        /* Buttons - Touch friendly */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: normal;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--white);
+            color: var(--blue);
+            border: 1px solid var(--blue);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .btn {
+                padding: 0.7rem 1rem;
+                font-size: 0.9rem;
+                text-align: center;
+            }
+        }
+
+        .btn:hover {
+            background: var(--blue);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 480px) {
+            .btn-sm {
+                padding: 0.4rem 0.7rem;
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Teachers Grid - Responsive */
+        .teachers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .teachers-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+        }
+
+        .teacher-card {
+            background: var(--white);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .teacher-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,51,153,0.1);
+            border-color: var(--blue);
+        }
+
+        .card-header {
+            background: var(--light-blue);
+            padding: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .card-photo {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 1rem;
+        }
+
+        .card-info h4 {
+            color: var(--blue);
+            font-size: 0.95rem;
+            font-weight: normal;
+        }
+
+        .card-info p {
+            color: var(--gray);
+            font-size: 0.7rem;
+        }
+
+        .card-stats {
+            padding: 0.6rem;
+            font-size: 0.7rem;
+            color: var(--gray);
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .card-stats span i {
+            margin-right: 0.3rem;
+            color: var(--blue);
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: normal;
+            background: var(--blue);
+            color: var(--white);
+        }
+
+        /* Portfolio View - Responsive */
+        .portfolio-container {
+            background: var(--white);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .portfolio-header {
+            background: var(--light-blue);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .portfolio-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 1.2rem;
+                gap: 1rem;
+            }
+        }
+
+        .profile-picture-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .profile-picture {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 2rem;
+        }
+
+        @media (max-width: 480px) {
+            .profile-picture {
+                width: 80px;
+                height: 80px;
+                font-size: 1.6rem;
+            }
+        }
+
+        .upload-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            top: 0;
+            background: rgba(0,51,153,0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .profile-picture-wrapper:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-info h2 {
+            color: var(--blue);
+            font-size: 1.3rem;
+            font-weight: normal;
+        }
+
+        @media (max-width: 480px) {
+            .portfolio-info h2 {
+                font-size: 1.1rem;
+            }
+        }
+
+        .portfolio-info p {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-top: 0.2rem;
+        }
+
+        .section {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 0.8rem 1rem;
+            }
+        }
+
+        .section-title {
+            color: var(--blue);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-weight: normal;
+        }
+
+        .section-title i {
+            margin-right: 0.5rem;
+        }
+
+        .item-list {
+            list-style: none;
+        }
+
+        .item-list li {
+            background: var(--light-blue);
+            margin-bottom: 0.5rem;
+            padding: 0.6rem;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 480px) {
+            .item-list li {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 1rem;
+            color: var(--gray);
+            font-size: 0.8rem;
+            background: var(--light-blue);
+        }
+
+        .add-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .add-form input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            background: var(--white);
+            transition: border-color 0.2s;
+            min-width: 150px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .add-form input:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        /* Modal - Responsive */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                padding: 1.2rem;
+            }
+        }
+
+        .modal-content h3 {
+            color: var(--blue);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: normal;
+        }
+
+        .modal-content input,
+        .modal-content textarea {
+            width: 100%;
+            padding: 0.6rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid var(--border);
+            background: var(--white);
+            transition: border-color 0.2s;
+            font-size: 0.9rem;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .modal-content input:focus,
+        .modal-content textarea:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 480px) {
+            .modal-buttons {
+                flex-direction: column;
+            }
+            .modal-buttons .btn {
+                width: 100%;
+            }
+        }
+
+        .photo-preview-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 1rem auto;
+            display: block;
+            border: 2px solid var(--blue);
+        }
+
+        /* Footer - BLUE BACKGROUND */
+        .footer {
+            background: var(--blue);
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--blue);
+            color: var(--white);
+            padding: 0.6rem 1.2rem;
+            font-size: 0.8rem;
+            z-index: 999;
+            display: none;
+            max-width: 90%;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        @media (max-width: 480px) {
+            .toast {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="wiut-title">
+                <div class="wiut-logo">
+                    <img src="WIUT.logo.png" alt="WIUT Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="logo-placeholder" style="display:none;">W</div>
+                </div>
+                <h1>WIUT</h1>
+                <p>Westminster International University in Tashkent</p>
+            </div>
+            <h2>Teacher Digital Portfolio System</h2>
+            <div class="input-group">
+                <label>WIUT Email Address</label>
+                <input type="text" id="loginEmail" class="login-input" placeholder="name@wiut.uz">
+                <div id="emailError" class="error-message">Only @wiut.uz email addresses are allowed</div>
+            </div>
+            <button class="login-btn" onclick="handleLogin()">Sign In</button>
+            
+            <div class="social-links">
+                <p>Follow WIUT official channels</p>
+                <div class="social-icons">
+                    <a href="https://t.me/wiut_official" target="_blank" title="Telegram"><i class="fab fa-telegram"></i></a>
+                    <a href="https://facebook.com/wiut.official" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="https://instagram.com/wiut.official" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="main-app">
+        <div class="app-header">
+            <div class="logo-area">
+                <div class="header-logo">
+                    <img src="WIUT.logo.png" alt="WIUT Logo" onerror="this.style.display='none';">
+                </div>
+                <div class="logo-text">
+                    <h2>Westminster International University in Tashkent</h2>
+                    <p>Portfolio</p>
+                </div>
+            </div>
+            <div class="user-area">
+                <span class="user-name" id="displayUserName"></span>
+                <span class="role-badge" id="displayUserRole"></span>
+                <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div id="adminView" style="display:none;">
+                <div class="stats-row" id="statsRow"></div>
+                <div class="controls-bar">
+                    <input type="text" id="searchTeacher" class="search-input" placeholder="Search by name or department...">
+                    <button class="btn" onclick="exportToExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+                    <button class="btn" onclick="exportAllToPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+                </div>
+                <div id="teachersList" class="teachers-grid"></div>
+            </div>
+
+            <div id="teacherView" style="display:none;">
+                <div id="teacherPortfolio"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© Westminster International University in Tashkent | Quality Assurance Department</p>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-user-edit"></i> Edit Profile</h3>
+            <input type="text" id="editName" placeholder="Full Name">
+            <input type="text" id="editTitle" placeholder="Academic Title">
+            <input type="text" id="editDept" placeholder="Department">
+            <input type="email" id="editEmail" placeholder="WIUT Email" readonly style="background:#F5F7FA;">
+            <textarea id="editEducation" rows="4" placeholder="Education and CV information"></textarea>
+            <div class="modal-buttons">
+                <button class="btn" onclick="saveProfile()">Save Changes</button>
+                <button class="btn" style="border-color:var(--border); color:var(--gray);" onclick="closeProfileModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="photoModal" class="modal">
+        <div class="modal-content" style="text-align:center;">
+            <h3><i class="fas fa-camera"></i> Profile Picture</h3>
+            <img id="photoPreview" class="photo-preview-img" src="" alt="Preview" style="display:none;">
+            <div id="noPhotoPreview" style="width:120px; height:120px; border-radius:50%; background:var(--blue); margin:1rem auto; display:flex; align-items:center; justify-content:center; color:white; font-size:2.5rem;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <input type="file" id="photoUploadInput" accept="image/jpeg, image/png, image/jpg" style="margin:1rem 0; padding:0.5rem; width:100%;">
+            <p style="font-size:0.7rem; color:var(--gray); margin-bottom:1rem;">Supported formats: JPG, PNG</p>
+            <div class="modal-buttons" style="justify-content:center;">
+                <button class="btn" onclick="savePhoto()">Save Photo</button>
+                <button class="btn" style="border-color:var(--border); color:var(--gray);" onclick="closePhotoModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewModal" class="modal">
+        <div class="modal-content" style="max-width:600px;">
+            <div id="viewContent"></div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let teachers = [];
+        let currentUser = null;
+        let searchTimeout = null;
+        let tempPhotoData = null;
+
+        function isValidWIUTEmail(email) {
+            const wiutEmailRegex = /^[a-zA-Z0-9._%+-]+@wiut\.uz$/i;
+            return wiutEmailRegex.test(email);
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = isError ? `<i class="fas fa-exclamation-circle"></i> ${message}` : `<i class="fas fa-check-circle"></i> ${message}`;
+            toast.style.background = isError ? '#DC2626' : '#003399';
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2500);
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('wiutSystemData');
+            if (saved) {
+                teachers = JSON.parse(saved);
+            } else {
+                teachers = [
+                    {
+                        id: 1,
+                        email: "teacher@wiut.uz",
+                        name: "Dr. Sarah Johnson",
+                        title: "Senior Lecturer",
+                        department: "Business Information Systems",
+                        education: "PhD in Information Systems, University of Westminster (2015)\nMSc in Business Information Technology, University of Manchester (2010)\nBSc in Computer Science, WIUT (2008)\n\nResearch Interests: Educational Technology, Digital Transformation in Higher Education, Learning Analytics",
+                        publications: [
+                            "Johnson, S. (2024). 'Digital Portfolios for Teacher Evaluation in Higher Education'. Journal of Educational Technology, 45(2), 112-128.",
+                            "Johnson, S. & Smith, J. (2023). 'Information Systems for Quality Assurance'. International Journal of Educational Management, 37(4), 89-104.",
+                            "Johnson, S. (2023). 'The Impact of Learning Analytics on Student Success'. Computers & Education, 195, 104-118."
+                        ],
+                        certifications: [
+                            "Higher Education Academy Fellowship (Advance HE, UK) - 2022",
+                            "Google Certified Educator Level 2 - 2023",
+                            "Microsoft Innovative Educator Expert - 2023"
+                        ],
+                        courses: [
+                            "BIS301 - Information Systems Management",
+                            "BIS401 - Digital Transformation",
+                            "MIS501 - Research Methods"
+                        ],
+                        achievements: [
+                            "WIUT Excellence in Teaching Award - 2023",
+                            "Best Research Paper Award - ICET 2024",
+                            "Student Choice Award for Outstanding Teaching - 2022, 2023"
+                        ],
+                        photo: null
+                    },
+                    {
+                        id: 2,
+                        email: "admin@wiut.uz",
+                        name: "Admin User",
+                        title: "Quality Assurance Officer",
+                        department: "Administration",
+                        education: "System Administrator",
+                        publications: [],
+                        certifications: [],
+                        courses: [],
+                        achievements: [],
+                        isAdmin: true,
+                        photo: null
+                    }
+                ];
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('wiutSystemData', JSON.stringify(teachers));
+        }
+
+        function getScore(teacher) {
+            let total = (teacher.publications?.length || 0) * 10 +
+                       (teacher.certifications?.length || 0) * 8 +
+                       (teacher.courses?.length || 0) * 5 +
+                       (teacher.achievements?.length || 0) * 15;
+            return Math.min(100, total);
+        }
+
+        function getGrade(score) {
+            if (score >= 80) return { letter: "A", text: "Excellent - Outstanding contribution" };
+            if (score >= 60) return { letter: "B", text: "Good - Meets expectations" };
+            if (score >= 40) return { letter: "C", text: "Satisfactory - Room for improvement" };
+            if (score >= 20) return { letter: "D", text: "Needs Improvement - Support recommended" };
+            return { letter: "F", text: "Unsatisfactory - Intervention required" };
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const emailError = document.getElementById('emailError');
+            
+            if (!isValidWIUTEmail(email)) {
+                emailError.style.display = 'block';
+                return;
+            }
+            emailError.style.display = 'none';
+
+            let user = teachers.find(t => t.email === email);
+            if (!user) {
+                user = {
+                    id: Date.now(),
+                    email: email,
+                    name: email.split('@')[0],
+                    title: "Lecturer",
+                    department: "To be assigned",
+                    education: "Please complete your profile",
+                    publications: [],
+                    certifications: [],
+                    courses: [],
+                    achievements: [],
+                    photo: null
+                };
+                teachers.push(user);
+                saveData();
+                showToast("New account created. Please complete your profile.");
+            }
+
+            currentUser = user;
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+
+            if (user.isAdmin) {
+                document.getElementById('displayUserRole').innerHTML = '<i class="fas fa-shield-alt"></i> Admin';
+                document.getElementById('displayUserName').textContent = 'Admin Panel';
+                document.getElementById('adminView').style.display = 'block';
+                document.getElementById('teacherView').style.display = 'none';
+                renderAdminDashboard();
+                updateStats();
+            } else {
+                document.getElementById('displayUserRole').innerHTML = '<i class="fas fa-user-graduate"></i> Teacher';
+                document.getElementById('displayUserName').textContent = user.name;
+                document.getElementById('adminView').style.display = 'none';
+                document.getElementById('teacherView').style.display = 'block';
+                renderTeacherPortfolio(user);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        function openPhotoModal() {
+            const teacher = teachers.find(t => t.id === currentUser.id);
+            const photoPreview = document.getElementById('photoPreview');
+            const noPhotoPreview = document.getElementById('noPhotoPreview');
+            
+            if (teacher && teacher.photo) {
+                photoPreview.src = teacher.photo;
+                photoPreview.style.display = 'block';
+                noPhotoPreview.style.display = 'none';
+            } else {
+                photoPreview.style.display = 'none';
+                noPhotoPreview.style.display = 'flex';
+            }
+            
+            document.getElementById('photoUploadInput').value = '';
+            tempPhotoData = null;
+            document.getElementById('photoModal').style.display = 'flex';
+            
+            document.getElementById('photoUploadInput').onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        tempPhotoData = event.target.result;
+                        photoPreview.src = tempPhotoData;
+                        photoPreview.style.display = 'block';
+                        noPhotoPreview.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+        }
+
+        function savePhoto() {
+            const teacher = teachers.find(t => t.id === currentUser.id);
+            if (teacher) {
+                if (tempPhotoData) {
+                    teacher.photo = tempPhotoData;
+                    saveData();
+                    renderTeacherPortfolio(teacher);
+                    showToast("Profile picture updated");
+                } else {
+                    showToast("Please select a photo first", true);
+                    return;
+                }
+            }
+            closePhotoModal();
+        }
+
+        function closePhotoModal() {
+            document.getElementById('photoModal').style.display = 'none';
+            tempPhotoData = null;
+        }
+
+        function renderTeacherPortfolio(teacher) {
+            const score = getScore(teacher);
+            const grade = getGrade(score);
+            const photoHtml = teacher.photo ? 
+                `<img src="${teacher.photo}" class="profile-picture">` : 
+                `<div class="profile-picture"><i class="fas fa-user-tie"></i></div>`;
+            
+            const html = `
+                <div class="portfolio-container">
+                    <div class="portfolio-header">
+                        <div class="profile-picture-wrapper" onclick="openPhotoModal()">
+                            ${photoHtml}
+                            <div class="upload-overlay">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </div>
+                        <div class="portfolio-info">
+                            <h2>${teacher.name}</h2>
+                            <p><i class="fas fa-briefcase"></i> ${teacher.title} | ${teacher.department}</p>
+                            <p><i class="fas fa-envelope"></i> ${teacher.email}</p>
+                            <span class="grade-badge">Grade ${grade.letter} (${score} pts)</span>
+                            <p style="margin-top:0.3rem; font-size:0.7rem;">${grade.text}</p>
+                        </div>
+                        <div style="margin-left:auto;">
+                            <button class="btn" onclick="openProfileModal()"><i class="fas fa-edit"></i> Edit</button>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title"><i class="fas fa-graduation-cap"></i> Education & Background</div>
+                        <p style="font-size:0.8rem; white-space:pre-line; line-height:1.4;">${teacher.education || 'Not provided'}</p>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title"><i class="fas fa-book"></i> Publications (${teacher.publications?.length || 0})</div>
+                        <ul class="item-list">
+                            ${(teacher.publications || []).map((item, idx) => `<li>${item} <button class="btn btn-sm" style="border-color:var(--border);" onclick="deleteItem('publications', ${idx})"><i class="fas fa-trash"></i> Remove</button></li>`).join('') || '<div class="empty-state"><i class="fas fa-info-circle"></i> No publications added</div>'}
+                        </ul>
+                        <div class="add-form">
+                            <input type="text" id="newPub" placeholder="Add publication...">
+                            <button class="btn btn-sm" onclick="addItem('publications', document.getElementById('newPub').value)"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title"><i class="fas fa-certificate"></i> Certifications (${teacher.certifications?.length || 0})</div>
+                        <ul class="item-list">
+                            ${(teacher.certifications || []).map((item, idx) => `<li>${item} <button class="btn btn-sm" style="border-color:var(--border);" onclick="deleteItem('certifications', ${idx})"><i class="fas fa-trash"></i> Remove</button></li>`).join('') || '<div class="empty-state"><i class="fas fa-info-circle"></i> No certifications added</div>'}
+                        </ul>
+                        <div class="add-form">
+                            <input type="text" id="newCert" placeholder="Add certification...">
+                            <button class="btn btn-sm" onclick="addItem('certifications', document.getElementById('newCert').value)"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title"><i class="fas fa-chalkboard"></i> Courses (${teacher.courses?.length || 0})</div>
+                        <ul class="item-list">
+                            ${(teacher.courses || []).map((item, idx) => `<li>${item} <button class="btn btn-sm" style="border-color:var(--border);" onclick="deleteItem('courses', ${idx})"><i class="fas fa-trash"></i> Remove</button></li>`).join('') || '<div class="empty-state"><i class="fas fa-info-circle"></i> No courses added</div>'}
+                        </ul>
+                        <div class="add-form">
+                            <input type="text" id="newCourse" placeholder="Add course...">
+                            <button class="btn btn-sm" onclick="addItem('courses', document.getElementById('newCourse').value)"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title"><i class="fas fa-trophy"></i> Achievements (${teacher.achievements?.length || 0})</div>
+                        <ul class="item-list">
+                            ${(teacher.achievements || []).map((item, idx) => `<li>${item} <button class="btn btn-sm" style="border-color:var(--border);" onclick="deleteItem('achievements', ${idx})"><i class="fas fa-trash"></i> Remove</button></li>`).join('') || '<div class="empty-state"><i class="fas fa-info-circle"></i> No achievements added</div>'}
+                        </ul>
+                        <div class="add-form">
+                            <input type="text" id="newAch" placeholder="Add achievement...">
+                            <button class="btn btn-sm" onclick="addItem('achievements', document.getElementById('newAch').value)"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <button class="btn" onclick="exportTeacherPDF()"><i class="fas fa-file-pdf"></i> Export Portfolio (PDF)</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('teacherPortfolio').innerHTML = html;
+        }
+
+        function addItem(field, value) {
+            if (!value || value.trim() === "") {
+                showToast("Please enter a value", true);
+                return;
+            }
+            const teacher = teachers.find(t => t.id === currentUser.id);
+            if (teacher) {
+                if (!teacher[field]) teacher[field] = [];
+                teacher[field].push(value.trim());
+                saveData();
+                renderTeacherPortfolio(teacher);
+                showToast(`Added to ${field}`);
+            }
+            if (document.getElementById('newPub')) document.getElementById('newPub').value = '';
+            if (document.getElementById('newCert')) document.getElementById('newCert').value = '';
+            if (document.getElementById('newCourse')) document.getElementById('newCourse').value = '';
+            if (document.getElementById('newAch')) document.getElementById('newAch').value = '';
+        }
+
+        function deleteItem(field, index) {
+            const teacher = teachers.find(t => t.id === currentUser.id);
+            if (teacher && teacher[field]) {
+                teacher[field].splice(index, 1);
+                saveData();
+                renderTeacherPortfolio(teacher);
+                showToast(`Removed from ${field}`);
+            }
+        }
+
+        function openProfileModal() {
+            const t = currentUser;
+            document.getElementById('editName').value = t.name || '';
+            document.getElementById('editTitle').value = t.title || '';
+            document.getElementById('editDept').value = t.department || '';
+            document.getElementById('editEmail').value = t.email || '';
+            document.getElementById('editEducation').value = t.education || '';
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        function saveProfile() {
+            const teacher = teachers.find(t => t.id === currentUser.id);
+            if (teacher) {
+                teacher.name = document.getElementById('editName').value;
+                teacher.title = document.getElementById('editTitle').value;
+                teacher.department = document.getElementById('editDept').value;
+                teacher.email = document.getElementById('editEmail').value;
+                teacher.education = document.getElementById('editEducation').value;
+                
+                saveData();
+                currentUser = teacher;
+                renderTeacherPortfolio(teacher);
+                closeProfileModal();
+                showToast("Profile updated");
+            }
+        }
+
+        function renderAdminDashboard() {
+            let filtered = teachers.filter(t => !t.isAdmin);
+            const searchTerm = document.getElementById('searchTeacher')?.value.toLowerCase() || '';
+            if (searchTerm) {
+                filtered = filtered.filter(t => t.name.toLowerCase().includes(searchTerm) || (t.department || '').toLowerCase().includes(searchTerm));
+            }
+            
+            document.getElementById('teachersList').innerHTML = filtered.map(t => {
+                const score = getScore(t);
+                const grade = getGrade(score);
+                const photoHtml = t.photo ? 
+                    `<img src="${t.photo}" class="card-photo" style="object-fit:cover;">` : 
+                    `<div class="card-photo"><i class="fas fa-user"></i></div>`;
+                return `
+                    <div class="teacher-card" onclick="viewTeacher(${t.id})">
+                        <div class="card-header">
+                            ${photoHtml}
+                            <div class="card-info">
+                                <h4>${t.name}</h4>
+                                <p><i class="fas fa-briefcase"></i> ${t.title} | ${t.department}</p>
+                            </div>
+                        </div>
+                        <div class="card-stats">
+                            <span><i class="fas fa-book"></i> ${t.publications?.length || 0}</span>
+                            <span><i class="fas fa-certificate"></i> ${t.certifications?.length || 0}</span>
+                            <span><i class="fas fa-chalkboard"></i> ${t.courses?.length || 0}</span>
+                            <span><i class="fas fa-trophy"></i> ${t.achievements?.length || 0}</span>
+                            <span class="grade-badge">${grade.letter}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const nonAdmin = teachers.filter(t => !t.isAdmin);
+            const total = nonAdmin.length;
+            const totalPubs = nonAdmin.reduce((s, t) => s + (t.publications?.length || 0), 0);
+            const avgScore = nonAdmin.reduce((s, t) => s + getScore(t), 0) / (total || 1);
+            
+            document.getElementById('statsRow').innerHTML = `
+                <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label"><i class="fas fa-users"></i> Staff</div></div>
+                <div class="stat-card"><div class="stat-number">${totalPubs}</div><div class="stat-label"><i class="fas fa-book"></i> Publications</div></div>
+                <div class="stat-card"><div class="stat-number">${Math.round(avgScore)}</div><div class="stat-label"><i class="fas fa-chart-line"></i> Avg Score</div></div>
+            `;
+        }
+
+        function viewTeacher(id) {
+            const teacher = teachers.find(t => t.id === id);
+            if (teacher) {
+                const score = getScore(teacher);
+                const grade = getGrade(score);
+                const photoHtml = teacher.photo ? 
+                    `<img src="${teacher.photo}" style="width:80px; height:80px; border-radius:50%; object-fit:cover; margin-bottom:1rem;">` : 
+                    `<div style="width:80px; height:80px; border-radius:50%; background:#003399; display:flex; align-items:center; justify-content:center; margin-bottom:1rem;"><i class="fas fa-user-tie" style="font-size:2rem; color:white;"></i></div>`;
+                
+                document.getElementById('viewContent').innerHTML = `
+                    <div style="text-align:center;">
+                        ${photoHtml}
+                    </div>
+                    <h3 style="color:#003399; text-align:center;">${teacher.name}</h3>
+                    <p><strong>Title:</strong> ${teacher.title}</p>
+                    <p><strong>Department:</strong> ${teacher.department}</p>
+                    <p><strong>Email:</strong> ${teacher.email}</p>
+                    <p><strong>Performance:</strong> <span class="grade-badge">Grade ${grade.letter} (${score} pts)</span> - ${grade.text}</p>
+                    <hr style="margin:0.8rem 0;">
+                    <h4 style="color:#003399;">Education</h4>
+                    <p style="font-size:0.75rem;">${teacher.education || 'N/A'}</p>
+                    <h4 style="color:#003399; margin-top:0.8rem;">Publications (${teacher.publications?.length || 0})</h4>
+                    <ul>${(teacher.publications || []).map(p => `<li>${p}</li>`).join('') || '<li>None</li>'}</ul>
+                    <h4 style="color:#003399;">Certifications</h4>
+                    <ul>${(teacher.certifications || []).map(c => `<li>${c}</li>`).join('') || '<li>None</li>'}</ul>
+                    <h4 style="color:#003399;">Courses</h4>
+                    <ul>${(teacher.courses || []).map(c => `<li>${c}</li>`).join('') || '<li>None</li>'}</ul>
+                    <h4 style="color:#003399;">Achievements</h4>
+                    <ul>${(teacher.achievements || []).map(a => `<li>${a}</li>`).join('') || '<li>None</li>'}</ul>
+                    <button class="btn" onclick="exportSinglePDF(${teacher.id})"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                `;
+                document.getElementById('viewModal').style.display = 'flex';
+            }
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+        }
+
+        if (document.getElementById('searchTeacher')) {
+            document.getElementById('searchTeacher').addEventListener('keyup', function() {
+                if (searchTimeout) clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    renderAdminDashboard();
+                }, 300);
+            });
+        }
+
+        function exportTeacherPDF() {
+            const element = document.getElementById('teacherPortfolio');
+            html2pdf().from(element).save(`${currentUser.name}_Portfolio.pdf`);
+            showToast("PDF exported");
+        }
+
+        function exportSinglePDF(id) {
+            const teacher = teachers.find(t => t.id === id);
+            if (teacher) {
+                const score = getScore(teacher);
+                const grade = getGrade(score);
+                const photoHtml = teacher.photo ? 
+                    `<img src="${teacher.photo}" style="width:100px; height:100px; border-radius:50%; margin-bottom:1rem;">` : 
+                    `<div style="width:100px; height:100px; border-radius:50%; background:#003399; margin:0 auto 1rem; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user-tie" style="font-size:2.5rem; color:white;"></i></div>`;
+                
+                const temp = document.createElement('div');
+                temp.innerHTML = `
+                    <div style="padding:1rem; font-family: Arial, Helvetica, sans-serif; text-align:center;">
+                        ${photoHtml}
+                        <h2 style="color:#003399;">WIUT - Staff Portfolio Report</h2>
+                        <h3>${teacher.name}</h3>
+                        <p><strong>Title:</strong> ${teacher.title}</p>
+                        <p><strong>Department:</strong> ${teacher.department}</p>
+                        <p><strong>Email:</strong> ${teacher.email}</p>
+                        <p><strong>Performance:</strong> Grade ${grade.letter} (${score} pts) - ${grade.text}</p>
+                        <hr>
+                        <h4 style="color:#003399;">Education</h4>
+                        <p>${teacher.education || 'N/A'}</p>
+                        <h4 style="color:#003399;">Publications</h4>
+                        <ul>${(teacher.publications || []).map(p => `<li>${p}</li>`).join('') || '<li>None</li>'}</ul>
+                        <h4 style="color:#003399;">Certifications</h4>
+                        <ul>${(teacher.certifications || []).map(c => `<li>${c}</li>`).join('') || '<li>None</li>'}</ul>
+                        <h4 style="color:#003399;">Courses</h4>
+                        <ul>${(teacher.courses || []).map(c => `<li>${c}</li>`).join('') || '<li>None</li>'}</ul>
+                        <h4 style="color:#003399;">Achievements</h4>
+                        <ul>${(teacher.achievements || []).map(a => `<li>${a}</li>`).join('') || '<li>None</li>'}</ul>
+                        <hr>
+                        <p style="font-size:0.7rem;">Generated by WIUT Teacher Activity Monitoring System</p>
+                    </div>
+                `;
+                html2pdf().from(temp).save(`${teacher.name}_Report.pdf`);
+                showToast("PDF exported");
+            }
+        }
+
+        function exportAllToPDF() {
+            const nonAdmin = teachers.filter(t => !t.isAdmin);
+            let html = `<div style="padding:1rem; font-family: Arial, Helvetica, sans-serif;">
+                        <h2 style="color:#003399; text-align:center;">WIUT - All Staff Report</h2>
+                        <p style="text-align:center;">Generated: ${new Date().toLocaleString()}</p>
+                        <hr>`;
+            nonAdmin.forEach(t => {
+                const score = getScore(t);
+                const grade = getGrade(score);
+                html += `
+                    <div style="margin-bottom:1.5rem; page-break-inside:avoid;">
+                        <h3>${t.name}</h3>
+                        <p><strong>Department:</strong> ${t.department}</p>
+                        <p><strong>Performance:</strong> Grade ${grade.letter} (${score} pts)</p>
+                        <p><strong>Publications:</strong> ${t.publications?.length || 0}</p>
+                        <p><strong>Certifications:</strong> ${t.certifications?.length || 0}</p>
+                        <p><strong>Courses:</strong> ${t.courses?.length || 0}</p>
+                        <p><strong>Achievements:</strong> ${t.achievements?.length || 0}</p>
+                    </div>
+                    <hr>
+                `;
+            });
+            html += `</div>`;
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            html2pdf().from(temp).save(`WIUT_All_Staff_Report.pdf`);
+            showToast("All staff PDF exported");
+        }
+
+        function exportToExcel() {
+            const nonAdmin = teachers.filter(t => !t.isAdmin);
+            const data = nonAdmin.map(t => ({
+                'Name': t.name,
+                'Title': t.title,
+                'Department': t.department,
+                'Email': t.email,
+                'Performance Score': getScore(t),
+                'Performance Grade': getGrade(getScore(t)).letter,
+                'Publications': t.publications?.length || 0,
+                'Certifications': t.certifications?.length || 0,
+                'Courses': t.courses?.length || 0,
+                'Achievements': t.achievements?.length || 0
+            }));
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "WIUT Staff");
+            XLSX.writeFile(wb, `WIUT_Staff_Data.xlsx`);
+            showToast("Excel exported");
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
